@@ -43,15 +43,20 @@ Mermaid (recommended — GitHub supports Mermaid in README):
 
 ```mermaid
 flowchart LR
-  A[Client] -->|POST /auth/login (username+password)| B[AuthController]
-  B -->|validate credentials| C[AuthenticationManager / UserDetailsService]
-  C -->|on success| D[JwtUtil.generateToken()]
-  D -->|return token| A
-  A -->|GET /api/protected (Authorization: Bearer <token>)| E[JwtFilter]
-  E -->|validate token via JwtUtil| F[SecurityContext (UsernamePasswordAuthenticationToken)]
-  F -->|proceed| G[Controller -> Service -> Repo]
-  E -->|invalid token| H[JwtAuthenticationEntryPoint -> 401]
+  Client[Client] -->|POST /auth/login\n(username + password)| AuthController[AuthController]
+  AuthController -->|Validate credentials| AuthManager[AuthenticationManager / UserDetailsService]
+  AuthManager -->|On success| JwtUtil[JwtUtil.generateToken()]
+  JwtUtil -->|Return token| Client
+
+  Client -->|GET /api/protected\nAuthorization: Bearer token| JwtFilter[JwtFilter]
+  JwtFilter -->|Validate token via JwtUtil| SecurityContext[SecurityContext\n(UsernamePasswordAuthenticationToken)]
+  SecurityContext -->|Proceed| Protected[Controller -> Service -> Repository]
+  JwtFilter -->|Invalid or missing token| EntryPoint[JwtAuthenticationEntryPoint]\nEntryPoint -->|Respond 401| Client
 ```
+
+Notes:
+- I replaced raw angle brackets (e.g. `<token>`) with the word `token` in the Mermaid diagram to avoid HTML parsing issues in Mermaid/GitHub rendering.
+- The ASCII fallback is provided below.
 
 ASCII fallback:
 
